@@ -89,7 +89,8 @@ The Token Request SHALL use the following Swiss extension:
   the [Identity Token](openid-connect.html#identity-token) as specified in [OpenID Connect](openid-connect.html). 
 <br/>
 
-Authorization Clients SHALL claim the following scopes for both basic and extended access tokens:
+Authorization Clients SHALL claim the scopes `purpose_of_use` and `subject_role` for both basic and extended access
+tokens.
 
 - `purpose_of_use`, in FHIR [token format](https://www.hl7.org/fhir/search.html#token).
   The scope SHALL convey the coded purpose of use of the current transaction. Allowed values are `NORM` (normal access)
@@ -181,14 +182,10 @@ If the Authorization Client is registered as a digital health application, the A
 1. Verify that a software statement is registered for the client_id (see Client Registration).
 2. Issue the access token only for the scopes that are both listed in this specification and granted in the software statement.
 
-
-
 If the Authorization Client is registered as a digital health application or primary system, the Authorization Server SHALL additionally:
 
 1. Verify that the Authorization Client is authorized to access on behalf of the user. 
 2. Issue the access token only for the scopes authorized by the user (see [Client Authorization](#client-authorization)).
-
-
 
 If one of the checks above fails, the Authorization Server SHALL respond with HTTP 403 Forbidden.
 
@@ -203,8 +200,6 @@ When receiving a Token Request with `subject_role` set to `PAT`, the Authorizati
 4. Read the subject identifier `sub` of the id token and resolve it to the SPID of the holder.
 5. If the Token Request contains `person_id`, verify that it is the SPID of the holder resolved in step 4.
 
-
-
 ###### Representatives
 
 When receiving a Token Request with `subject_role` set to `REP` or `LEGREP`, the Authorization Server SHALL:
@@ -214,8 +209,6 @@ When receiving a Token Request with `subject_role` set to `REP` or `LEGREP`, the
 3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by
    the Identity Provider. 
 4. Read the subject identifier `sub` of the id token and resolve it to the ID of the representative.
-
-
 
 ###### Healthcare Professionals 
 
@@ -230,8 +223,6 @@ When receiving a Token Request with `subject_role` set to `HCP`, the Authorizati
 5. Verify the healthcare professional is registered with the same GLN in the provider directory. 
 6. Query the provider directory and resolve the GLN of the healthcare professional to all groups or institutions 
   including all superior groups or institutions up to the root level.
-
-
 
 ###### Assistants
 When receiving a Token Request with `subject_role` set to `ASS`, the Authorization Server SHALL:
@@ -268,9 +259,6 @@ When receiving a Token Request with `subject_role` set to `ADM`, the Authorizati
 7. Convey the OID and the name of the community in the claims `subject_organization_id` and `subject_organization` of
   the access token. The actors serving the requests use it to restrict the administrator to the health dossiers managed
   by the community (see [Enforcement of Access Rules](accesscontrol.html#administration-of-the-community)).
-
-
-
 
 The access token SHALL carry the `client_id` claim ([RFC 9068](https://www.rfc-editor.org/rfc/rfc9068)), so that the actors serving the requests 
 can identify the application and restrict the requests to the granted scopes (see [Enforcement of Access Rules](accesscontrol.html#digital-health-applications)).
@@ -418,7 +406,7 @@ groups a subject of role healthcare professional is a member of. For users of ro
 be the groups of the healthcare professional the assistant is acting on behalf of.
 
 Groups SHALL be wrapped in an `extensions` object with key `ch_group` with a JSON array containing one JSON object
-per group with the following attributes:
+per group with the attributes id and name.
 
 - id (required): The id of the group. Required for users of role healthcare professional and assistant.
   The id SHALL be an OID in the format of a URN.
@@ -625,8 +613,6 @@ The Authorization Server SHALL validate the client assertion by:
 
 1. Verifying the signature against a public key registered for the client, and
 2. Verifying the claims as required by the referenced SMART App Launch specification (e.g., iss, sub, aud, exp, and jti).
-
-
 
 The Authorization Server SHALL reject the Access Token request if validation fails.
 

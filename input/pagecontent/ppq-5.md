@@ -19,7 +19,9 @@ The Policy Consumer sends this message to retrieve existing consents from the Po
 
 The request body SHALL be empty.
 
-The request SHALL contain the search parameter `patient:identifier`. The _Policy Repository_ SHALL support the
+The request SHALL contain the search parameter `patient:identifier`.
+
+The _Policy Repository_ SHALL support the
 following search parameters on the [Consent](StructureDefinition-ch-ppqm-consent.html) resource, and their
 combination:
 

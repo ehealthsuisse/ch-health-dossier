@@ -21,7 +21,7 @@
         "ch-iua-resource-server"
       ],
       "summary": "The access decision SHALL take into account the identity, role, organization and purpose of use of the requester, the directory entry and treatment context, the rights by law and consents, and the confidentiality level",
-      "text": "The decision SHALL take into account:\n\n- the authenticated identity, the role, the organization and the purpose of use of the requester, as conveyed in the\n  access token (see [Get Access Token [ITI-71]](iti-71.html));\n- for health professionals and health institutions, their entry in the directory of health professionals and health\n  institutions (see [Find Matching Care Services [ITI-90]](iti-90.html)) and the treatment context they assert;\n- the rights by law and the consents in effect for the holder concerned, including those defined by a representative;\n- the confidentiality level of the data concerned.\n\n"
+      "text": "The decision SHALL take into account:\n\n- the authenticated identity, the role, the organization and the purpose of use of the requester, as conveyed in the\n  access token (see [Get Access Token [ITI-71]](iti-71.html));\n- for health professionals and health institutions, their entry in the directory of health professionals and health\n  institutions (see [Find Matching Care Services [ITI-90]](iti-90.html)) and the treatment context they assert;\n- the rights by law and the consents in effect for the holder concerned, including those defined by a representative;\n- the confidentiality level of the data concerned."
     },
     {
       "id": "access-4",
@@ -108,7 +108,8 @@
         "ch-atc-patient-audit-consumer",
         "ch-atc-patient-audit-record-service"
       ],
-      "text": "To claim compliance with this\nProfile, an actor SHALL support all required transactions (labeled \"R\")."
+      "summary": "An actor SHALL support the required transaction Retrieve ATNA Audit Event [ITI-81] of its CH:ATC actor",
+      "text": "Table 1 lists the transactions for each actor directly involved in the CH:ATC Profile. To claim compliance with this\nProfile, an actor SHALL support all required transactions (labeled \"R\").\n\n| Actors | Transactions | Initiator or Responder | Opt | Reference |\n| --- | --- | --- | --- | --- |\n| Patient Audit Consumer | Retrieve ATNA Audit Event [ITI-81] | Initiator | R | [ITI-81](iti-81.html) |\n| Patient Audit Record Service | Retrieve ATNA Audit Event [ITI-81] | Responder | R | [ITI-81](iti-81.html) |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "atc-2",
@@ -123,7 +124,8 @@
         "ch-atc-patient-audit-consumer",
         "ch-atc-patient-audit-record-service"
       ],
-      "text": "This national extension enforces authentication and authorization for access control. Therefore actors of this profile\nSHALL be grouped with actors of other profiles according to the following table:"
+      "summary": "The Patient Audit Record Service SHALL be grouped with an IUA Resource Server, and the Patient Audit Consumer with an IUA Authorization Client (TCU not allowed)",
+      "text": "This national extension enforces authentication and authorization for access control. Therefore actors of this profile\nSHALL be grouped with actors of other profiles according to the following table:\n\n| Actor | Required Grouping | Optionality | Remark |\n|---|---|---|---|\n| Patient Audit Record Service | IUA Resource Server | R | - |\n| Patient Audit Consumer | IUA Authorization Client | R | `TCU` not allowed |\n{:class=\"table table-bordered\"}"
     }
   ],
   "ch-mhd-1": [
@@ -242,14 +244,8 @@
       "actors": [
         "ch-mhd-responder"
       ],
-      "text": "The Document Responder SHALL process the Purge Document Request Message as follows:"
-    },
-    {
-      "id": "chmhd2-3",
-      "actors": [
-        "ch-mhd-responder"
-      ],
-      "text": "The response SHALL NOT disclose whether a document the\n   requester is not allowed to access exists."
+      "summary": "The Document Responder SHALL verify the access and purge rights of the requester and remove the DocumentReference with all its versions, the document and the references to the DocumentReference",
+      "text": "The Document Responder SHALL process the Purge Document Request Message as follows:\n\n1. Verify that the DocumentReference exists and that the requester is allowed to access it, as described in\n   [Security Consideration](#security-consideration). If the DocumentReference does not exist, or the requester is not\n   allowed to access it, respond with HTTP `404 Not Found`. The response SHALL NOT disclose whether a document the\n   requester is not allowed to access exists.\n2. Verify that the requester is allowed to purge the document, as described in\n   [Roles which may purge a document](#roles-which-may-purge-a-document). If the requester is allowed to access the\n   document but not to purge it, e.g. a healthcare professional who is not a member of the provider institution of the\n   document, respond with\n   HTTP `403 Forbidden` and an OperationOutcome with the issue code `forbidden`\n   ([example](OperationOutcome-MhdOperationOutcomeErrorPurgeForbidden.html)).\n3. Remove the DocumentReference with all its versions. A logical delete, which keeps the version history, is not sufficient.\n4. Remove the document referenced in `DocumentReference.content.attachment.url`, the Binary or the FHIR document Bundle.\n5. Remove the references to the DocumentReference from other resources held by the Document Responder, e.g. the entry\n   in the [SubmissionSet](StructureDefinition-ch-mhd-submissionset.html) the document was provided with."
     },
     {
       "id": "chmhd2-4",
@@ -378,7 +374,7 @@
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "The Client Registration Request SHALL contain the following parameters:"
+      "text": "The Client Registration Request SHALL contain the parameters *client_name*, *token_endpoint_auth_method*, *grant_types*,\n*scope*, *jwks* and *id_token*, and for dGA Client Registration *software_statement*."
     },
     {
       "id": "clientreg-6",
@@ -437,7 +433,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "The Authorization Server SHALL verify the issuer, the id_token, the entitlement of the user and the software statement of a registration request",
-      "text": "Upon receiving the registration request, the Authorization Server SHALL:\n\n1. verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. verify that the `id_token` is signed by one of the Identity Providers accepted for the health dossier.\n3. verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by \nthe Identity Provider.\n4. verify that the user identified by the `id_token` is entitled to the registration variant: a holder or their \nrepresentative for dGA Client Registration, a healthcare professional or assistant for User Authorized Client Registration.\n5. if a `software_statement` is present, verify that it was issued by the FOPH as part of the dGA admission process by \nchecking that `iss` matches the FOPH identifier, verifying the signature with the FOPH's public key, and checking that \nthe current time does not exceed the software statement expiration time `exp`.\n\n"
+      "text": "Upon receiving the registration request, the Authorization Server SHALL:\n\n1. verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. verify that the `id_token` is signed by one of the Identity Providers accepted for the health dossier.\n3. verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by \nthe Identity Provider.\n4. verify that the user identified by the `id_token` is entitled to the registration variant: a holder or their \nrepresentative for dGA Client Registration, a healthcare professional or assistant for User Authorized Client Registration.\n5. if a `software_statement` is present, verify that it was issued by the FOPH as part of the dGA admission process by \nchecking that `iss` matches the FOPH identifier, verifying the signature with the FOPH's public key, and checking that \nthe current time does not exceed the software statement expiration time `exp`."
     },
     {
       "id": "clientreg-14",
@@ -465,7 +461,7 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "The Client Information Response SHALL contain the following parameters:"
+      "text": "The Client Information Response SHALL contain the parameters *client_id*, *client_name*, *client_id_issued_at*,\n*token_endpoint_auth_method*, *grant_types*, *scope* and *jwks*."
     },
     {
       "id": "clientreg-18",
@@ -567,7 +563,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "The authorization server SHALL use the id_token to verify that the registering user is a registered health dossier user and authorized to register a client application of the requested type",
-      "text": "The authorization server SHALL use the id_token to verify that:\n\n1. the registering user is a registered health dossier user; and\n2. the registering user is authorized to register a client application of the requested type, e.g. a health professional \nregistering a primary system or a holder registering a digital health application.\n\n"
+      "text": "The authorization server SHALL use the id_token to verify that:\n\n1. the registering user is a registered health dossier user; and\n2. the registering user is authorized to register a client application of the requested type, e.g. a health professional \nregistering a primary system or a holder registering a digital health application."
     },
     {
       "id": "clientreg-32",
@@ -606,7 +602,7 @@
         "ch-iua-resource-server"
       ],
       "summary": "Access to dossier data SHALL be granted only if the user identity is verified, the operation is within the granted scopes and the user holds the required access rights",
-      "text": "Access to dossier data SHALL be granted \nonly if all the following conditions are met:\n\n1. the identity of the current user has been established and verified;\n2. the requested operation is within the scopes granted to the current user; and\n3. the current user holds the access rights required for the requested data, as configured by the dossier holder.\n\n"
+      "text": "Access to dossier data SHALL be granted \nonly if all the following conditions are met:\n\n1. the identity of the current user has been established and verified;\n2. the requested operation is within the scopes granted to the current user; and\n3. the current user holds the access rights required for the requested data, as configured by the dossier holder."
     },
     {
       "id": "clientreg-37",
@@ -746,28 +742,8 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "The JSON object SHALL\nconvey the following attributes:"
-    },
-    {
-      "id": "iti103-5",
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "Client authentication methods supported by the token endpoint. SHALL include `private_key_jwt`."
-    },
-    {
-      "id": "iti103-6",
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "SHALL include `client_credentials`."
-    },
-    {
-      "id": "iti103-7",
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "Array of JSON strings defining the format of the access token as provided by the Authorization Server. The array SHALL contain a single string with value `urn:ietf:params:oauth:token-type:jwt`."
+      "summary": "The Authorization Server metadata SHALL convey the required attributes issuer, token_endpoint, token_endpoint_auth_methods_supported (with private_key_jwt), jwks_uri, response_types_supported and grant_types_supported (with client_credentials)",
+      "text": "The JSON object SHALL\nconvey the following attributes:\n\n| Attribute                             | Optionality | Reference      | Description                                                                                                                                                                                       |\n|---------------------------------------|-------------|----------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|\n| issuer                                | R           | RFC 8414 / IUA | The Authorization Server's issuer identifier, an https URL without query or fragment components.                                                                                                 |\n| authorization_endpoint                | O           | RFC 8414 / IUA | URL of the authorization endpoint. Not used, since the Health Dossier uses the client credentials grant only.                                                                                    |\n| token_endpoint                        | R           | RFC 8414 / IUA | URL of the token endpoint for the [Get Access Token [ITI-71]](iti-71.html) transaction.                                                                                                           |\n| token_endpoint_auth_methods_supported | R           | RFC 8414       | Client authentication methods supported by the token endpoint. SHALL include `private_key_jwt`.                                                                                                   |\n| registration_endpoint                 | O           | RFC 8414       | URL of the dynamic client registration endpoint, see [Client Registration](client-registration.html).                                                                                            |\n| jwks_uri                              | R           | RFC 8414 / IUA | URL of the Authorization Server's JWK Set [RFC 7517, Section 5] document.                                                                                                                         |\n| scopes_supported                      | O           | RFC 8414 / IUA | Recommended: Supported scopes.                                                                                                                                                                    |\n| response_types_supported              | R           | RFC 8414 / IUA | Supported OAuth 2.1 response_type values.                                                                                                                                                         |\n| grant_types_supported                 | R           | RFC 8414 / IUA | SHALL include `client_credentials`.                                                                                                                                                               |\n| access_token_format                   | O           | IUA            | Array of JSON strings defining the format of the access token as provided by the Authorization Server. The array SHALL contain a single string with value `urn:ietf:params:oauth:token-type:jwt`. |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iti103-8",
@@ -866,7 +842,7 @@
         "ch-pixm-manager"
       ],
       "summary": "The Patient Identifier Cross-reference Manager SHALL record an audit event for a patient update",
-      "text": "The **Patient Identifier Cross-reference Manager** SHALL record an audit event according to:\n\n[CH Audit Event for [ITI-104] Patient Identifier Cross-reference Manager / **Update** patient](StructureDefinition-ChAuditEventIti104ManagerUpdate.html)\n([example](AuditEvent-ChAuditEventIti104ManagerUpdateExample.html)).\n\n"
+      "text": "The **Patient Identifier Cross-reference Manager** SHALL record an audit event according to:\n\n[CH Audit Event for [ITI-104] Patient Identifier Cross-reference Manager / **Update** patient](StructureDefinition-ChAuditEventIti104ManagerUpdate.html)\n([example](AuditEvent-ChAuditEventIti104ManagerUpdateExample.html))."
     }
   ],
   "iti-119": [
@@ -984,7 +960,7 @@
         "ch-mcsd-directory"
       ],
       "summary": "The Data Source and Directory SHALL record an audit event for the Create, Update and Delete operations",
-      "text": "The **Data Source** and **Directory** SHALL record an audit event for the operations according to:\n\n- [CH Audit Event for [ITI-130] Data Source & Directory / **Create**](StructureDefinition-ChAuditEventIti130Create.html)\n  ([example](AuditEvent-ChAuditEventIti130CreateExample.html)).\n- [CH Audit Event for [ITI-130] Data Source & Directory / **Update**](StructureDefinition-ChAuditEventIti130Update.html)\n  ([example](AuditEvent-ChAuditEventIti130UpdateExample.html)).\n- [CH Audit Event for [ITI-130] Data Source & Directory / **Delete**](StructureDefinition-ChAuditEventIti130Delete.html)\n  ([example](AuditEvent-ChAuditEventIti130DeleteExample.html)).\n\n"
+      "text": "The **Data Source** and **Directory** SHALL record an audit event for the operations according to:\n\n- [CH Audit Event for [ITI-130] Data Source & Directory / **Create**](StructureDefinition-ChAuditEventIti130Create.html)\n  ([example](AuditEvent-ChAuditEventIti130CreateExample.html)).\n- [CH Audit Event for [ITI-130] Data Source & Directory / **Update**](StructureDefinition-ChAuditEventIti130Update.html)\n  ([example](AuditEvent-ChAuditEventIti130UpdateExample.html)).\n- [CH Audit Event for [ITI-130] Data Source & Directory / **Delete**](StructureDefinition-ChAuditEventIti130Delete.html)\n  ([example](AuditEvent-ChAuditEventIti130DeleteExample.html))."
     }
   ],
   "iti-20": [
@@ -1351,35 +1327,39 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "Depending on the claims made by the Authorization Client, two different flavors of access tokens SHALL be provided\nby the Authorization Server:"
+      "summary": "The Authorization Server SHALL provide basic access tokens for the endpoints not protected by the EPR role and attribute based authorization, and extended access tokens for the protected endpoints",
+      "text": "Depending on the claims made by the Authorization Client, two different flavors of access tokens SHALL be provided\nby the Authorization Server:\n\n- Basic Access Token – IUA compliant access token authorizing access to the EPR endpoints which are NOT protected by\n  the EPR role and attribute based authorization (e.g., for queries to the PDQm endpoints).\n- Extended Access Token – IUA compliant access token for the EPR endpoints which are protected by the EPR role and\n  attribute based authorization (e.g., for the MHD endpoints)."
     },
     {
       "id": "iti71-2",
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "The Authorization Client SHALL send an IUA compliant OAuth 2.1 Token Request for the client credential grant\ntype with Swiss extensions:"
+      "summary": "The Authorization Client SHALL send a Token Request with grant_type client_credentials, client_id, scope, resource and optionally requested_token_type",
+      "text": "The Authorization Client SHALL send an IUA compliant OAuth 2.1 Token Request for the client credential grant\ntype with Swiss extensions:\n- grant_type (required): The value of the parameter shall be `client_credentials`.\n- client_id (required): The ID the Authorization Client is registered at the Authorization Server.\n- scope (required): The scope claimed by the Authorization Client, as defined below. Required for requesting\n  both basic and extended access tokens.\n- resource (required): Single valued identifier of the Resource Server API endpoint to be accessed. Optional in IUA,\n  required in this national extension.\n- requested_token_type (optional): If present, the value shall be `urn:ietf:params:oauth:token-type:jwt`."
     },
     {
       "id": "iti71-3",
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "The Token Request SHALL use the following extension defined in the client-confidential-asymmetric authentication profile\nof the [FHIR Backend Service](https://hl7.org/fhir/smart-app-launch/backend-services.html#backend-services) specification."
+      "summary": "The Token Request SHALL authenticate the client with client_assertion_type jwt-bearer and a client_assertion JWT of SMART Backend Services",
+      "text": "The Token Request SHALL use the following extension defined in the client-confidential-asymmetric authentication profile\nof the [FHIR Backend Service](https://hl7.org/fhir/smart-app-launch/backend-services.html#backend-services) specification. \n- client_assertion_type (required): The value shall be `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.\n- client_assertion (required): JWT as defined in [SMART App Launch, Client Authentication](https://hl7.org/fhir/smart-app-launch/client-confidential-asymmetric.html#client-authentication-asymmetric-public-key)."
     },
     {
       "id": "iti71-4",
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "The Token Request SHALL use the following Swiss extension:"
+      "summary": "The Token Request SHALL use the Swiss extension parameters person_id, principal, principal_id, group, group_id and id_token where required",
+      "text": "The Token Request SHALL use the following Swiss extension:\n- person_id (optional/required): EPR-SPID identifier of the holder’s record and the assigning authority formatted in CX syntax, required for requesting an extended access token.\n- principal (optional/required): The name of the healthcare professional an assistant may act on behalf of.\n- principal_id (optional/required): The GLN of the healthcare professional an assistant may act on behalf of.\n- group (optional): The name of the organization or group a healthcare professional or assistant may act on behalf of.\n- group_id (optional/required): The OID of the organization or group a healthcare professional or assistant is acting\n  on behalf of. Required for an administrator (`ADM`): the OID of the community the administrator acts for.\n- id_token (optional/required): Signed JWT associated with the current user's authenticated session at the Identity Provider,\n  the [Identity Token](openid-connect.html#identity-token) as specified in [OpenID Connect](openid-connect.html)."
     },
     {
       "id": "iti71-5",
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "Authorization Clients SHALL claim the following scopes for both basic and extended access tokens:"
+      "text": "Authorization Clients SHALL claim the scopes `purpose_of_use` and `subject_role` for both basic and extended access\ntokens."
     },
     {
       "id": "iti71-6",
@@ -1416,7 +1396,8 @@
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "Authorization Clients acting as clinical archive systems SHALL claim the scopes in the following table."
+      "summary": "Authorization Clients acting as clinical archive systems SHALL claim the scopes listed for clinical archive systems",
+      "text": "Authorization Clients acting as clinical archive systems SHALL claim the scopes in the following table.\n\n| Scopes                                                                 | Transactions | Rights                                                                                                                          |\n|------------------------------------------------------------------------|--------------|---------------------------------------------------------------------------------------------------------------------------------|\n| user/DocumentReference.c user/List.c user/Binary.c user/Bundle.c       | ITI-65       | Provide documents: create the document references, the SubmissionSet and the documents (Binary, or Bundle for a FHIR document). |\n| user/Patient.rs                                                        | ITI-119      | Search and read the holder's demographics data.                                                                                 |\n| user/Practitioner.rs user/Organization.rs user/PractitionerRole.rs …   | ITI-90       | Search and read data on healthcare professionals, groups and institutions.                                                      |\n| user/AuditEvent.c                                                      | ITI-20       | Record audit events.                                                                                                            |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iti71-11",
@@ -1424,7 +1405,8 @@
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "Authorization Clients acting as primary systems SHALL claim the scopes in the following table."
+      "summary": "Authorization Clients acting as primary systems SHALL claim the scopes listed for primary systems",
+      "text": "Authorization Clients acting as primary systems SHALL claim the scopes in the following table.\n\n| Scopes                                                                         | Transactions                                       | Rights                                                                                                    |\n|--------------------------------------------------------------------------------|----------------------------------------------------|-----------------------------------------------------------------------------------------------------------|\n| user/DocumentReference.cruds user/List.c user/Binary.cr user/Bundle.cr         | ITI-65, ITI-67, ITI-68, CH:MHD-1, CH:MHD-2         | Provide, search and retrieve documents, update the document metadata and purge documents.                 |\n| user/Patient.rs                                                                | ITI-119                                            | Search and read the holder's demographics data.                                                           |\n| user/Practitioner.rs user/Organization.rs user/PractitionerRole.rs …           | ITI-90                                             | Search and read data on healthcare professionals, groups and institutions.                                |\n| user/Consent.cruds                                                             | PPQ-3, PPQ-4, PPQ-5                                | Create, search, read, update and delete consents (delegation of access rights).                           |\n| user/AuditEvent.c                                                              | ITI-20                                             | Record audit events.                                                                                      |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iti71-12",
@@ -1432,7 +1414,8 @@
       "actors": [
         "ch-iua-authorization-client"
       ],
-      "text": "Authorization Clients acting as digital health applications (dGA) SHALL claim the scopes in the following table."
+      "summary": "Authorization Clients acting as digital health applications SHALL claim the scopes listed for digital health applications",
+      "text": "Authorization Clients acting as digital health applications (dGA) SHALL claim the scopes in the following table.\n\n| Scopes                                                                         | Transactions                                       | Rights                                                                                                    |\n|--------------------------------------------------------------------------------|----------------------------------------------------|-----------------------------------------------------------------------------------------------------------|\n| patient/DocumentReference.cruds patient/List.c patient/Binary.cr patient/Bundle.cr | ITI-65, ITI-67, ITI-68, CH:MHD-1, CH:MHD-2     | Provide, search and retrieve documents, update the document metadata and purge documents.                 |\n| patient/Patient.rus                                                            | ITI-104, ITI-119                                   | Search and read the holder's demographics data (ITI-119), update the contact data and notes (ITI-104).    |\n| user/Practitioner.rs user/Organization.rs user/PractitionerRole.rs …           | ITI-90                                             | Search and read data on healthcare professionals, groups and institutions.                                |\n| patient/Consent.cruds                                                          | PPQ-3, PPQ-4, PPQ-5                                | Create, search, read, update and delete consents (access rights).                                         |\n| patient/AuditEvent.rs                                                          | ITI-81                                             | Search and read the audit events specified in [CH ATC](iti-81.html).                                      |\n| user/AuditEvent.c                                                              | ITI-20                                             | Record audit events.                                                                                      |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iti71-14",
@@ -1460,14 +1443,8 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "When receiving a Token Request, the Authorization Server SHALL:"
-    },
-    {
-      "id": "iti71-18",
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "Verify that both the resource type and the rights (e.g. .c, .rs, .cruds) of each claimed scope \n   match a table entry for that application type. A scope that is not listed for the application \n   type, or that requests more rights than listed, SHALL NOT be granted."
+      "summary": "The Authorization Server SHALL verify the client authentication, the registration and the application type of the client and the claimed scopes, and SHALL NOT grant scopes not listed for the application type",
+      "text": "When receiving a Token Request, the Authorization Server SHALL:\n1. Verify the client authentication JWT as described in [SMART App Launch Client Authentication](https://hl7.org/fhir/smart-app-launch/client-confidential-asymmetric.html#signature-verification).\n2. Verify that the Authorization Client was registered with the `client_id` during onboarding.\n3. Determine the application type the Authorization Client was registered as during Client \n   Registration: clinical archive system, primary system or digital health application (dGA).\n4. Verify that a scope claim for `purpose_of_use` and `subject_role` is present and accepted for the application type as required in [Message Semantics](#message-semantics).\n5. Verify that every additional scope claim is listed for that application type in the tables of the [Message Semantics](#message-semantics) section.\n6. Verify that both the resource type and the rights (e.g. .c, .rs, .cruds) of each claimed scope \n   match a table entry for that application type. A scope that is not listed for the application \n   type, or that requests more rights than listed, SHALL NOT be granted."
     },
     {
       "id": "iti71-19",
@@ -1476,7 +1453,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "For a digital health application, the Authorization Server SHALL verify the registered software statement and issue the access token only for the scopes granted in it",
-      "text": "If the Authorization Client is registered as a digital health application, the Authorization Server SHALL additionally:\n\n1. Verify that a software statement is registered for the client_id (see Client Registration).\n2. Issue the access token only for the scopes that are both listed in this specification and granted in the software statement.\n\n"
+      "text": "If the Authorization Client is registered as a digital health application, the Authorization Server SHALL additionally:\n\n1. Verify that a software statement is registered for the client_id (see Client Registration).\n2. Issue the access token only for the scopes that are both listed in this specification and granted in the software statement."
     },
     {
       "id": "iti71-20",
@@ -1485,7 +1462,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "For a digital health application or primary system, the Authorization Server SHALL verify that the client is authorized to act on behalf of the user and issue the access token only for the scopes authorized by the user",
-      "text": "If the Authorization Client is registered as a digital health application or primary system, the Authorization Server SHALL additionally:\n\n1. Verify that the Authorization Client is authorized to access on behalf of the user. \n2. Issue the access token only for the scopes authorized by the user (see [Client Authorization](#client-authorization)).\n\n"
+      "text": "If the Authorization Client is registered as a digital health application or primary system, the Authorization Server SHALL additionally:\n\n1. Verify that the Authorization Client is authorized to access on behalf of the user. \n2. Issue the access token only for the scopes authorized by the user (see [Client Authorization](#client-authorization))."
     },
     {
       "id": "iti71-21",
@@ -1501,7 +1478,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "For holders (PAT), the Authorization Server SHALL validate the id_token, resolve its subject to the SPID of the holder and verify that the person_id of the request is this SPID",
-      "text": "When receiving a Token Request with `subject_role` set to `PAT`, the Authorization Server SHALL:\n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. Read the subject identifier `sub` of the id token and resolve it to the SPID of the holder.\n5. If the Token Request contains `person_id`, verify that it is the SPID of the holder resolved in step 4.\n\n"
+      "text": "When receiving a Token Request with `subject_role` set to `PAT`, the Authorization Server SHALL:\n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. Read the subject identifier `sub` of the id token and resolve it to the SPID of the holder.\n5. If the Token Request contains `person_id`, verify that it is the SPID of the holder resolved in step 4."
     },
     {
       "id": "iti71-23",
@@ -1510,7 +1487,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "For representatives (REP, LEGREP), the Authorization Server SHALL validate the id_token and resolve its subject to the ID of the representative",
-      "text": "When receiving a Token Request with `subject_role` set to `REP` or `LEGREP`, the Authorization Server SHALL:\n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. Read the subject identifier `sub` of the id token and resolve it to the ID of the representative.\n\n"
+      "text": "When receiving a Token Request with `subject_role` set to `REP` or `LEGREP`, the Authorization Server SHALL:\n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. Read the subject identifier `sub` of the id token and resolve it to the ID of the representative."
     },
     {
       "id": "iti71-24",
@@ -1519,7 +1496,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "For healthcare professionals (HCP), the Authorization Server SHALL validate the id_token, determine the GLN, verify it in the provider directory and resolve the groups and institutions of the healthcare professional",
-      "text": "When receiving a Token Request with `subject_role` set to `HCP`, the Authorization Server SHALL: \n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. If the `id_token` contains the GLN of the healthcare professional, read the GLN from the `id_token`. \n  Otherwise, read the subject identifier `sub` of the id token and resolve it to the GLN of the healthcare professional. \n5. Verify the healthcare professional is registered with the same GLN in the provider directory. \n6. Query the provider directory and resolve the GLN of the healthcare professional to all groups or institutions \n  including all superior groups or institutions up to the root level.\n\n"
+      "text": "When receiving a Token Request with `subject_role` set to `HCP`, the Authorization Server SHALL: \n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. If the `id_token` contains the GLN of the healthcare professional, read the GLN from the `id_token`. \n  Otherwise, read the subject identifier `sub` of the id token and resolve it to the GLN of the healthcare professional. \n5. Verify the healthcare professional is registered with the same GLN in the provider directory. \n6. Query the provider directory and resolve the GLN of the healthcare professional to all groups or institutions \n  including all superior groups or institutions up to the root level."
     },
     {
       "id": "iti71-25",
@@ -1527,31 +1504,8 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "When receiving a Token Request with `subject_role` set to `ASS`, the Authorization Server SHALL:"
-    },
-    {
-      "id": "iti71-26",
-      "conditional": true,
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "If a `group_id` claim is present, the Authorization Server SHALL verify that the healthcare \n  professional in the `principal_id` claim is a member of the group or institution claimed in the `group_id` attribute \n  of the request."
-    },
-    {
-      "id": "iti71-27",
-      "conditional": true,
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "If the healthcare professional is a member, the Authorization Server SHALL resolve the claimed group or institution to all \n  superior groups and institutions up to the root level."
-    },
-    {
-      "id": "iti71-28",
-      "conditional": true,
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "If no `group_id` claim is present, the authorization server SHALL resolve the GLN of the healthcare \n  professional claimed in the `principal_id` to all groups or institutions the healthcare professional is a member \n  of, including all superior groups or institutions up to the root level."
+      "summary": "For assistants (ASS), the Authorization Server SHALL validate the id_token, determine and verify the GLN of the assistant, verify that the assistant may act on behalf of the healthcare professional and resolve the groups and institutions of the healthcare professional",
+      "text": "When receiving a Token Request with `subject_role` set to `ASS`, the Authorization Server SHALL:\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. If the `id_token` contains the GLN of the assistant, read the GLN from the `id_token`.\n  Otherwise, read the subject identifier `sub` of the id token and resolve it to the GLN of the assistant. \n5. Verify the assistant is registered with the same GLN in the provider directory. \n6. Verify the assistant is authorized to act on behalf of the healthcare professional declared in the \n  `principal_id` claim. \n7. If a `group_id` claim is present, the Authorization Server SHALL verify that the healthcare \n  professional in the `principal_id` claim is a member of the group or institution claimed in the `group_id` attribute \n  of the request. If the healthcare professional is a member, the Authorization Server SHALL resolve the claimed group or institution to all \n  superior groups and institutions up to the root level. \n8. If no `group_id` claim is present, the authorization server SHALL resolve the GLN of the healthcare \n  professional claimed in the `principal_id` to all groups or institutions the healthcare professional is a member \n  of, including all superior groups or institutions up to the root level."
     },
     {
       "id": "iti71-29",
@@ -1560,7 +1514,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "For administrators (ADM), the Authorization Server SHALL validate the id_token, verify the administrator and the claimed community in the provider directory and convey the community in the access token",
-      "text": "When receiving a Token Request with `subject_role` set to `ADM`, the Authorization Server SHALL:\n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. Read the subject identifier `sub` of the id token and resolve it to the ID of the administrator. \n5. Verify the administrator is registered with the same ID in the provider directory. \n6. Verify that the organization claimed in `group_id` is registered in the provider directory as a community (organization\n  type `community` of [CH Health Dossier Organization Type](CodeSystem-HealthDossierOrganizationType.html)), and that the\n  administrator is registered as its member. \n7. Convey the OID and the name of the community in the claims `subject_organization_id` and `subject_organization` of\n  the access token. The actors serving the requests use it to restrict the administrator to the health dossiers managed\n  by the community (see [Enforcement of Access Rules](accesscontrol.html#administration-of-the-community)).\n\n"
+      "text": "When receiving a Token Request with `subject_role` set to `ADM`, the Authorization Server SHALL:\n\n1. Verify that the issuer identifier `iss` matches the issuer identifier of an Identity Provider accepted for the health dossier.\n2. Verify that the `id_token` is signed by the identity provider resolved from `iss`.\n3. Verify that the `id_token` is not expired and the current time is later than or equal to the time the token was issued by\n   the Identity Provider. \n4. Read the subject identifier `sub` of the id token and resolve it to the ID of the administrator. \n5. Verify the administrator is registered with the same ID in the provider directory. \n6. Verify that the organization claimed in `group_id` is registered in the provider directory as a community (organization\n  type `community` of [CH Health Dossier Organization Type](CodeSystem-HealthDossierOrganizationType.html)), and that the\n  administrator is registered as its member. \n7. Convey the OID and the name of the community in the claims `subject_organization_id` and `subject_organization` of\n  the access token. The actors serving the requests use it to restrict the administrator to the health dossiers managed\n  by the community (see [Enforcement of Access Rules](accesscontrol.html#administration-of-the-community))."
     },
     {
       "id": "iti71-30",
@@ -1582,14 +1536,8 @@
         "ch-iua-authorization-server",
         "ch-iua-resource-server"
       ],
-      "text": "The Authorization Server and Resource Server SHALL support the IUA JWT extension with claims as defined in\nthe following table:"
-    },
-    {
-      "id": "iti71-33",
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "SHALL be the EPR-SPID of the holder's EPR."
+      "summary": "The Authorization Server and Resource Server SHALL support the IUA JWT extension claims subject_name, subject_organization, subject_organization_id, subject_role, purpose_of_use and person_id",
+      "text": "The Authorization Server and Resource Server SHALL support the IUA JWT extension with claims as defined in\nthe following table:\n\n| JWT Claim (Extension)   | Optionality (Basic/ Extended) | Remark                                                                                                                                                             |\n|-------------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|\n| subject_name            | R/R                           | The username as text.                                                                                                                                              | \n| subject_organization    | O/O                           | The name of the user’s organization or institution as text.                                                                                                        |\n| subject_organization_id | O/O                           | The OID of the user’s organization in URN notation. Required for the role `ADM`: the OID of the community.                                                         |\n| subject_role            | R/R                           | Array of FHIR Coding with exactly one Coding of the user role from the [CH Health Dossier Role](CodeSystem-HealthDossierRole.html) code system.                    |\n| purpose_of_use          | R/R                           | Array of FHIR Coding with exactly one Coding of the purpose of use from the [CH Health Dossier Purpose of Use](ValueSet-HealthDossierPurposeOfUse.html) value set. |\n| person_id               | O/R                           | SHALL be the EPR-SPID of the holder's EPR.                                                                                                                         |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iti71-34",
@@ -1597,7 +1545,8 @@
         "ch-iua-authorization-server",
         "ch-iua-resource-server"
       ],
-      "text": "The Authorization Server and Resource Server SHALL support this extension to convey the user's EPR identifier\nin the JWT access token of the Get Access Token Response."
+      "summary": "The Authorization Server and Resource Server SHALL support the ch_epr extension with the user_id and user_id_qualifier of the user role",
+      "text": "The Authorization Server and Resource Server SHALL support this extension to convey the user's EPR identifier\nin the JWT access token of the Get Access Token Response. Its attributes are:\n\n- user_id (required): The EPR subject identifier as defined in the table below.\n- user_id_qualifier (required): The subject identifier qualifier as defined in the table below.\n\n<br/>\n\n| user role                       | user_id           | user_id_qualifier                     | \n|---------------------------------|-------------------|---------------------------------------|\n| Holder (`PAT`)                  | EPR-SPID          | urn:e-health-suisse:2015:epr-spid     |                                                                      \n| Healthcare Professional (`HCP`) | GLN               | urn:gs1:gln                           |                                                                      \n| Assistant (`ASS`)               | GLN               | urn:gs1:gln                           |                                                                      \n| Representative (`REP`)          | Representative ID | urn:e-health-suisse:representative-id |                                                                      \n| Legal Representative (`LEGREP`) | Representative ID | urn:e-health-suisse:representative-id |                                                                      \n| Administration (`ADM`)          | GLN               | urn:e-health-suisse:administrator-id  |                                                                     \n| Clinical Archive System (`TCU`) | OID (see [note](#tcu-user-id)) | urn:e-health-suisse:technical-user-id |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iti71-35",
@@ -1628,7 +1577,7 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "Groups SHALL be wrapped in an `extensions` object with key `ch_group` with a JSON array containing one JSON object\nper group with the following attributes:"
+      "text": "Groups SHALL be wrapped in an `extensions` object with key `ch_group` with a JSON array containing one JSON object\nper group with the attributes id and name."
     },
     {
       "id": "iti71-39",
@@ -1657,7 +1606,8 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "Principals SHALL be wrapped in an `extensions` object with key `ch_delegation` and a JSON value object with attributes:"
+      "summary": "Principals SHALL be wrapped in the ch_delegation extension with the attributes principal and principal_id",
+      "text": "Principals SHALL be wrapped in an `extensions` object with key `ch_delegation` and a JSON value object with attributes:\n- principal (optional) Name of the healthcare professional an assistant is acting on behalf of.\n- principal_id (optional) GLN of the healthcare professional an assistant is acting on behalf of."
     },
     {
       "id": "iti71-43",
@@ -1757,7 +1707,7 @@
         "ch-iua-authorization-server"
       ],
       "summary": "The Authorization Server SHALL validate the signature and the claims of the client assertion",
-      "text": "The Authorization Server SHALL validate the client assertion by:\n\n1. Verifying the signature against a public key registered for the client, and\n2. Verifying the claims as required by the referenced SMART App Launch specification (e.g., iss, sub, aud, exp, and jti).\n\n"
+      "text": "The Authorization Server SHALL validate the client assertion by:\n\n1. Verifying the signature against a public key registered for the client, and\n2. Verifying the claims as required by the referenced SMART App Launch specification (e.g., iss, sub, aud, exp, and jti)."
     },
     {
       "id": "iti71-56",
@@ -1785,22 +1735,8 @@
       "actors": [
         "ch-iua-authorization-server"
       ],
-      "text": "When receiving a request, the Authorization Server SHALL:"
-    },
-    {
-      "id": "iti71-60",
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "Present to the user the application type and the scopes the application may be granted. The presented scopes \nSHALL be limited to the scopes that are listed for the application type in the tables of the [Message Semantics](#message-semantics) section."
-    },
-    {
-      "id": "iti71-61",
-      "conditional": true,
-      "actors": [
-        "ch-iua-authorization-server"
-      ],
-      "text": "For digital health applications, the presented scopes SHALL additionally be limited to the scopes granted in the \ndigital health application software statement registered for the client_id."
+      "summary": "For the client authorization, the Authorization Server SHALL authenticate the user, present the application type and the scopes it may be granted, and store the decision of the user",
+      "text": "When receiving a request, the Authorization Server SHALL:\n1. Require the user to authenticate at one of the identity providers accepted for the health dossier.\n2. Resolve the application type (primary system or digital health application) from the client_id of the \nAuthorization Client, as registered during Client Registration.\n3. Present to the user the application type and the scopes the application may be granted. The presented scopes \nSHALL be limited to the scopes that are listed for the application type in the tables of the [Message Semantics](#message-semantics) section. \nFor digital health applications, the presented scopes SHALL additionally be limited to the scopes granted in the \ndigital health application software statement registered for the client_id.\n4. Allow the user to confirm or decline the authorization.\n5. Store the authorization decision of the user (the user, the client_id and the authorized scopes) as a user-specific setting."
     },
     {
       "id": "iti71-62",
@@ -1834,14 +1770,8 @@
       "actors": [
         "ch-iua-resource-server"
       ],
-      "text": "When receiving a request, the Resource Server SHALL:"
-    },
-    {
-      "id": "iti72-3",
-      "actors": [
-        "ch-iua-resource-server"
-      ],
-      "text": "Verify that the `person_id` of the access token identifies the holder of the health dossier the request refers to,\n   if the request refers to a health dossier. The Resource Server SHALL reject the request if they differ."
+      "summary": "The Resource Server SHALL verify the signature, the validity, the audience and the person_id of the access token, and reject the request if the person_id does not identify the holder",
+      "text": "When receiving a request, the Resource Server SHALL: \n1. Verify the signature of the access token using the public key of the Authorization Server that issued it.\n2. Validate the access token and ensure that it has not expired (`exp`) and is already valid (`nbf`).\n3. Verify that the `aud` claim of the access token contains the base URL of the Resource Server.\n4. Verify that the `person_id` of the access token identifies the holder of the health dossier the request refers to,\n   if the request refers to a health dossier. The Resource Server SHALL reject the request if they differ."
     },
     {
       "id": "iti72-4",
@@ -1849,7 +1779,7 @@
         "ch-iua-resource-server"
       ],
       "summary": "The Resource Server SHALL verify that the transaction is permitted by the scope of the token and enforce the access rights of the holder-specific consent",
-      "text": "The Resource Server SHALL also:\n\n1. Verify that the transaction is permitted by the token's `scope`, as defined in [ITI-71](iti-71.html#message-semantics).\n2. Enforce the access rights defined in the holder-specific consent, as specified in [CH PPQm Consent](ppqm-consent.html).\n\n"
+      "text": "The Resource Server SHALL also:\n\n1. Verify that the transaction is permitted by the token's `scope`, as defined in [ITI-71](iti-71.html#message-semantics).\n2. Enforce the access rights defined in the holder-specific consent, as specified in [CH PPQm Consent](ppqm-consent.html)."
     },
     {
       "id": "iti72-5",
@@ -1920,16 +1850,11 @@
     {
       "id": "iti81-5",
       "actors": [
-        "ch-atc-patient-audit-record-service"
-      ],
-      "text": "The Patient Audit Record Service SHALL apply the following rules to every audit event of the response, whoever\nperformed the event, including the holder and the representatives:"
-    },
-    {
-      "id": "iti81-6",
-      "actors": [
+        "ch-atc-patient-audit-record-service",
         "ch-atc-patient-audit-consumer"
       ],
-      "text": "<code>recorded</code> carries the start of that day\n    (<code>YYYY-MM-DDT00:00:00+01:00</code> or <code>+02:00</code>); it has no meaning beyond the day and <strong>SHALL NOT</strong> be\n    displayed as a time."
+      "summary": "The Patient Audit Record Service SHALL reduce the time of every audit event to the day, return an assistant only by its role, omit the technical details and set its own id and meta; the recorded time SHALL NOT be displayed as a time",
+      "text": "The Patient Audit Record Service SHALL apply the following rules to every audit event of the response, whoever\nperformed the event, including the holder and the representatives:\n\n<ol type=\"a\">\n  <li>\n    <strong>Time:</strong> the time of the event is reduced to the day, determined in Swiss local time\n    (Europe/Zurich). <code>period.start</code> and <code>period.end</code> carry that day as a date\n    (<code>YYYY-MM-DD</code>). <code>recorded</code> carries the start of that day\n    (<code>YYYY-MM-DDT00:00:00+01:00</code> or <code>+02:00</code>); it has no meaning beyond the day and SHALL NOT be\n    displayed as a time.\n  </li>\n  <li>\n    <strong>Assistant:</strong> where an assistant made the request (<code>agent[delegatedUser]</code>), only the role\n    <code>ASS</code> is returned, without the name, the identifier and <code>who</code> of the assistant. The\n    healthcare professional on whose behalf the assistant acted is returned as main user.\n  </li>\n  <li>\n    <strong>Technical details:</strong> the agents of the client and server systems with their network addresses, the\n    <code>traceparent</code> entity and the query of a search (<code>entity[query]</code>) are not returned.\n  </li>\n  <li>\n    <strong>Identity:</strong> <code>id</code> and <code>meta</code> are set by the Patient Audit Record Service\n    and do not refer to the recorded audit event. <code>meta.security</code> carries the codes <code>ABSTRED</code>\n    (abstracted) and <code>REDACTED</code> (redacted) from <code>http://terminology.hl7.org/CodeSystem/v3-ObservationValue</code>.\n  </li>\n</ol>"
     },
     {
       "id": "iti81-7",
@@ -2088,7 +2013,7 @@
         "ch-oidc-identity-provider"
       ],
       "summary": "All IUA actors SHALL be grouped with a CT Time Client, the Authorization Client and the Resource Server additionally with an ATNA Secure Node with the STX:HTTPS IUA Option",
-      "text": "The actors SHALL be grouped with other actors as follows:\n\n| Actor                        | Actor to be grouped with                               | Optionality |\n|------------------------------|--------------------------------------------------------|-------------|\n| Authorization Client         | CT Time Client                                         | R           |\n|                              | ATNA Secure Node with [STX:HTTPS IUA Option](https://profiles.ihe.net/ITI/IUA/index.html#9267-stx-https-iua-option) | R           |\n| Resource Server              | CT Time Client                                         | R           |\n|                              | ATNA Secure Node with [STX:HTTPS IUA Option](https://profiles.ihe.net/ITI/IUA/index.html#9267-stx-https-iua-option) | R           |\n| Authorization Server         | CT Time Client                                         | R           |\n| User Authentication Provider | CT Time Client                                         | R           |\n{:class=\"table table-bordered\"}\n\n"
+      "text": "The actors SHALL be grouped with other actors as follows:\n\n| Actor                        | Actor to be grouped with                               | Optionality |\n|------------------------------|--------------------------------------------------------|-------------|\n| Authorization Client         | CT Time Client                                         | R           |\n|                              | ATNA Secure Node with [STX:HTTPS IUA Option](https://profiles.ihe.net/ITI/IUA/index.html#9267-stx-https-iua-option) | R           |\n| Resource Server              | CT Time Client                                         | R           |\n|                              | ATNA Secure Node with [STX:HTTPS IUA Option](https://profiles.ihe.net/ITI/IUA/index.html#9267-stx-https-iua-option) | R           |\n| Authorization Server         | CT Time Client                                         | R           |\n| User Authentication Provider | CT Time Client                                         | R           |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "iua-7",
@@ -2152,7 +2077,8 @@
         "ch-mhd-consumer",
         "ch-mhd-responder"
       ],
-      "text": "Therefore actors of this profile SHALL be grouped with actors of other profiles according to the following table:"
+      "summary": "The Document Recipient and Document Responder SHALL be grouped with an IUA Resource Server, the Document Source and Document Consumer with an IUA Authorization Client",
+      "text": "This national extension enforces authentication and authorization for access control. Therefore actors of this profile SHALL be grouped with actors of other profiles according to the following table: \n\n\n{:class=\"table table-bordered\"}\n| Actor                                         | Required Grouping         | Optionality | Remark                                                             |\n|-----------------------------------------------|---------------------------|-------------|--------------------------------------------------------------------|\n| Document Recipient                            | IUA Resource Server       | R           | -                                                                  |\n| Document Responder                            | IUA Resource Server       | R           | -                                                                  |\n| Document Source                               | IUA Authorization Client  | R           | `TCU` allowed for [ITI-65](iti-65.html), not allowed for [CH:MHD-1](ch-mhd-1.html) and [CH:MHD-2](ch-mhd-2.html)  |\n| Document Consumer                             | IUA Authorization Client  | R           | `TCU` not allowed |"
     }
   ],
   "iti-pixm": [
@@ -2207,7 +2133,7 @@
       "actors": [
         "ch-oidc-relying-party"
       ],
-      "text": "The Authentication Request SHALL contain the following parameters:"
+      "text": "The Authentication Request SHALL contain the parameters *scope*, *response_type*, *client_id*, *redirect_uri*, *state*,\n*nonce*, *code_challenge* and *code_challenge_method*."
     },
     {
       "id": "oidc-7",
@@ -2291,7 +2217,7 @@
       "actors": [
         "ch-oidc-identity-provider"
       ],
-      "text": "The Authentication Response SHALL contain the following parameters:"
+      "text": "The Authentication Response SHALL contain the parameters *code* and *state*."
     },
     {
       "id": "oidc-17",
@@ -2341,7 +2267,7 @@
       "actors": [
         "ch-oidc-relying-party"
       ],
-      "text": "The Access Token Request SHALL contain the following parameters:"
+      "text": "The Access Token Request SHALL contain the parameters *grant_type*, *code*, *client_id*, *redirect_uri* and\n*code_verifier*."
     },
     {
       "id": "oidc-24",
@@ -2383,7 +2309,7 @@
       "actors": [
         "ch-oidc-identity-provider"
       ],
-      "text": "The Identity Provider SHALL validate the Access Token Request as follows:"
+      "text": "The Identity Provider SHALL validate the Access Token Request."
     },
     {
       "id": "oidc-79",
@@ -2461,7 +2387,7 @@
       "actors": [
         "ch-oidc-identity-provider"
       ],
-      "text": "The Access Token Response SHALL contain the following parameters:"
+      "text": "The Access Token Response SHALL contain the parameters *token_type*, *expires_in*, *access_token* and *id_token*."
     },
     {
       "id": "oidc-33",
@@ -2525,7 +2451,7 @@
       "actors": [
         "ch-oidc-identity-provider"
       ],
-      "text": "The Identity Token SHALL contain the following parameters:"
+      "text": "The Identity Token SHALL contain the parameters *iss*, *sub*, *aud*, *exp*, *iat*, *nonce* and *jti*."
     },
     {
       "id": "oidc-42",
@@ -2533,6 +2459,13 @@
         "ch-oidc-identity-provider"
       ],
       "text": "*iss*: The value SHALL be a unique identifier of the Identity Provider as URL."
+    },
+    {
+      "id": "oidc-91",
+      "actors": [
+        "ch-oidc-identity-provider"
+      ],
+      "text": "*sub*: The value SHALL be the Subject Identifier of the user."
     },
     {
       "id": "oidc-43",
@@ -2547,6 +2480,13 @@
         "ch-oidc-identity-provider"
       ],
       "text": "*exp*: The time restricting the lifetime of the token. The value SHALL be equal to the current time plus 5 minutes."
+    },
+    {
+      "id": "oidc-92",
+      "actors": [
+        "ch-oidc-identity-provider"
+      ],
+      "text": "*iat*: The value SHALL be the time the token was issued by the Identity Provider."
     },
     {
       "id": "oidc-45",
@@ -2589,7 +2529,7 @@
       "actors": [
         "ch-oidc-relying-party"
       ],
-      "text": "The Relying Parties SHALL validate Identity Tokens as follows:"
+      "text": "The Relying Parties SHALL validate Identity Tokens."
     },
     {
       "id": "oidc-86",
@@ -2667,7 +2607,7 @@
         "ch-oidc-identity-provider"
       ],
       "summary": "The UserInfo Response SHALL contain the parameters sub, first_name, family_name, gender and birthdate",
-      "text": "The UserInfo Response SHALL contain the following parameters:\n\n- *sub*: The subject identifier of the user.\n- *first_name*: The first name of the user.\n- *family_name*: The family name of the user.\n- *gender*: The user's coded gender with the value from the value set EprGender (2.16.756.5.30.1.127.3.10.1.25).\n- *birthdate*: The user's date of birth as ISO 8601-1:2019 formatted string.\n\n"
+      "text": "The UserInfo Response SHALL contain the following parameters:\n\n- *sub*: The subject identifier of the user.\n- *first_name*: The first name of the user.\n- *family_name*: The family name of the user.\n- *gender*: The user's coded gender with the value from the value set EprGender (2.16.756.5.30.1.127.3.10.1.25).\n- *birthdate*: The user's date of birth as ISO 8601-1:2019 formatted string."
     },
     {
       "id": "oidc-57",
@@ -2718,7 +2658,7 @@
       "actors": [
         "ch-oidc-relying-party"
       ],
-      "text": "A *LogoutRequest* message SHALL convey the following parameters:"
+      "text": "A *LogoutRequest* message SHALL convey the parameters *id_token_hint* and *state*."
     },
     {
       "id": "oidc-64",
@@ -2842,14 +2782,8 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "Upon receiving the HTTP POST request, the Policy Repository SHALL:"
-    },
-    {
-      "id": "ppq3-6",
-      "actors": [
-        "ch-ppqm-policy-repository"
-      ],
-      "text": "it SHALL be validated that no consent with the same identifier exists."
+      "summary": "For a POST, the Policy Repository SHALL authorize the request, validate the Consent (no consent with the same identifier exists), persist it, apply the Policy Repository rules and respond",
+      "text": "Upon receiving the HTTP POST request, the Policy Repository SHALL:\n- Authorize the request as described in [Authorization](#authorization).\n- Validate the Consent resource contained in the request body as described in [Validation](#validation). In\n  particular, it SHALL be validated that no consent with the same identifier exists.\n- Persist the Consent and apply the [Policy Repository rules](#policy-repository-rules).\n- Create a PPQ-3 response according to the transaction outcome."
     },
     {
       "id": "ppq3-7",
@@ -2886,14 +2820,8 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "Upon receiving the HTTP PUT request, the Policy Repository SHALL:"
-    },
-    {
-      "id": "ppq3-12",
-      "actors": [
-        "ch-ppqm-policy-repository"
-      ],
-      "text": "it SHALL be validated that the identifier is the same as in the HTTP URL, and that the consent type\n  (`category`) and the patient are the same as in the stored consent."
+      "summary": "For a PUT, the Policy Repository SHALL authorize the request, validate the Consent (same identifier, consent type and patient), persist it, apply the Policy Repository rules and respond",
+      "text": "Upon receiving the HTTP PUT request, the Policy Repository SHALL:\n- Authorize the request as described in [Authorization](#authorization), for the stored and the updated consent.\n- Validate the Consent resource contained in the request body as described in [Validation](#validation). In\n  particular, it SHALL be validated that the identifier is the same as in the HTTP URL, and that the consent type\n  (`category`) and the patient are the same as in the stored consent.\n- Persist the Consent and apply the [Policy Repository rules](#policy-repository-rules).\n- Create a PPQ-3 response according to the transaction outcome."
     },
     {
       "id": "ppq3-13",
@@ -2929,7 +2857,8 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "Upon receiving the HTTP DELETE request, the Policy Repository SHALL:"
+      "summary": "For a DELETE, the Policy Repository SHALL authorize and validate the request, delete the consent, apply the Policy Repository rules and respond",
+      "text": "Upon receiving the HTTP DELETE request, the Policy Repository SHALL:\n- Authorize the request as described in [Authorization](#authorization), for the stored consent.\n- Validate the request as described in [Validation](#validation).\n- Delete the consent referenced in the request and apply the [Policy Repository rules](#policy-repository-rules).\n- Create a PPQ-3 response according to the transaction outcome."
     },
     {
       "id": "ppq3-18",
@@ -2951,7 +2880,7 @@
         "ch-ppqm-policy-repository"
       ],
       "summary": "The Policy Repository SHALL verify the patient, the community, the representative, the grantee and the performer against the access token",
-      "text": "In addition, the Policy Repository SHALL verify that:\n\n- the patient of the consent (`Consent.patient`) is the patient of the access token (`person_id`);\n- for the role `ADM`, the community of the administration (`subject_organization_id`) manages the health dossier\n  (`Consent.organization` of the [opening](ppqm-consent.html#consent-opening)), and, except for the\n  [legal representative](ppqm-consent.html#consent-legal-representative) and for adding a\n  [community mandate](ppqm-consent.html#consent-community-mandate), a community mandate of\n  the holder for that community is in effect;\n- for the role `REP`, the [representative](ppqm-consent.html#consent-representative) consent of the representative is\n  in effect and grants the action required by the consent type (see the notes of Table 3 of\n  [Who May Record and Retrieve Which Consent](ppqm-consent.html#who-may-record-and-retrieve-which-consent));\n- for the roles `HCP` and `ASS`, the health professional the request is made for, or the group or health\n  institution in `group_id`, is the grantee of an [indirect authorization](ppqm-consent.html#consent-indirect-authorization),\n  and the grantee of the access right a [delegation](ppqm-consent.html#consent-delegation) is derived from;\n- the `performer` of the consent corresponds to the requester:\n\n| Role of the requester | `performer` |\n|---|---|\n| `PAT`, also a digital health application acting for the holder | The holder (EPR-SPID = `person_id`) |\n| `REP`, `LEGREP` | The representative or legal representative (representative ID = `user_id`). [Community mandate](ppqm-consent.html#consent-community-mandate) added by the legal representative: the legal representative |\n| `HCP`, `ASS` | [Indirect authorization](ppqm-consent.html#consent-indirect-authorization): the holder. [Delegation](ppqm-consent.html#consent-delegation): the health professional (GLN of the health professional the request is made for), or the group or health institution (`group_id`) |\n| `ADM` | [Legal representative](ppqm-consent.html#consent-legal-representative): the community or authority. [Community mandate](ppqm-consent.html#consent-community-mandate): the holder or the legal representative who gave the mandate. Other consent types, on mandate: the holder |\n{:class=\"table table-bordered\"}\n\nTable 1: Performer of the consent by the role of the requester\n\n"
+      "text": "In addition, the Policy Repository SHALL verify that:\n\n- the patient of the consent (`Consent.patient`) is the patient of the access token (`person_id`);\n- for the role `ADM`, the community of the administration (`subject_organization_id`) manages the health dossier\n  (`Consent.organization` of the [opening](ppqm-consent.html#consent-opening)), and, except for the\n  [legal representative](ppqm-consent.html#consent-legal-representative) and for adding a\n  [community mandate](ppqm-consent.html#consent-community-mandate), a community mandate of\n  the holder for that community is in effect;\n- for the role `REP`, the [representative](ppqm-consent.html#consent-representative) consent of the representative is\n  in effect and grants the action required by the consent type (see the notes of Table 3 of\n  [Who May Record and Retrieve Which Consent](ppqm-consent.html#who-may-record-and-retrieve-which-consent));\n- for the roles `HCP` and `ASS`, the health professional the request is made for, or the group or health\n  institution in `group_id`, is the grantee of an [indirect authorization](ppqm-consent.html#consent-indirect-authorization),\n  and the grantee of the access right a [delegation](ppqm-consent.html#consent-delegation) is derived from;\n- the `performer` of the consent corresponds to the requester:\n\n| Role of the requester | `performer` |\n|---|---|\n| `PAT`, also a digital health application acting for the holder | The holder (EPR-SPID = `person_id`) |\n| `REP`, `LEGREP` | The representative or legal representative (representative ID = `user_id`). [Community mandate](ppqm-consent.html#consent-community-mandate) added by the legal representative: the legal representative |\n| `HCP`, `ASS` | [Indirect authorization](ppqm-consent.html#consent-indirect-authorization): the holder. [Delegation](ppqm-consent.html#consent-delegation): the health professional (GLN of the health professional the request is made for), or the group or health institution (`group_id`) |\n| `ADM` | [Legal representative](ppqm-consent.html#consent-legal-representative): the community or authority. [Community mandate](ppqm-consent.html#consent-community-mandate): the holder or the legal representative who gave the mandate. Other consent types, on mandate: the holder |\n{:class=\"table table-bordered\"}\n\nTable 1: Performer of the consent by the role of the requester"
     },
     {
       "id": "ppq3-21",
@@ -2965,7 +2894,7 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "The Policy Repository SHALL validate the Consent against the [CH PPQm Consent](StructureDefinition-ch-ppqm-consent.html)\nprofile and the profile of its consent type, and SHALL verify the following rules:"
+      "text": "The Policy Repository SHALL validate the Consent against the [CH PPQm Consent](StructureDefinition-ch-ppqm-consent.html)\nprofile and the profile of its consent type, and SHALL verify the validation rules by consent type of Table 2."
     },
     {
       "id": "ppq3-23",
@@ -3083,7 +3012,8 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "After persisting or deleting a consent, or on an event of the Register E-GD, the Policy Repository SHALL apply the\nfollowing rules."
+      "summary": "The Policy Repository SHALL apply the rules to the consents of the holder on the events of the Policy Repository rules table",
+      "text": "After persisting or deleting a consent, or on an event of the Register E-GD, the Policy Repository SHALL apply the\nfollowing rules. The consents the Policy Repository adds, updates or deletes itself are recorded in the audit trail of the holder (see\n[Security Audit Considerations](#security-audit-considerations)).\n\n| Event | Rule |\n|---|---|\n| The health dossier is opened in the Register E-GD, automatically or voluntarily | The [opening](ppqm-consent.html#consent-opening), the [emergency access setting](ppqm-consent.html#consent-emergency-access-setting) and the [indirect authorization setting](ppqm-consent.html#consent-indirect-authorization-setting) are added, with the type permit, the community managing the health dossier in `organization` and the person or authority who opened the health dossier as `performer`. |\n| A [legal representative](ppqm-consent.html#consent-legal-representative) is added | The access rights of the holder are revoked while the legal representative is in effect, and all consents with the holder as `performer` are deleted. |\n| An [indirect authorization](ppqm-consent.html#consent-indirect-authorization) is added | The holder is notified. |\n| The [indirect authorization setting](ppqm-consent.html#consent-indirect-authorization-setting) is updated to type deny | The [indirect authorizations](ppqm-consent.html#consent-indirect-authorization) of the holder are deleted. |\n| An [access right](ppqm-consent.html#consent-access) is deleted, or its validity ends | The [delegations](ppqm-consent.html#consent-delegation) derived from it are deleted. |\n| A document is purged with [Purge Document [CH:MHD-2]](ch-mhd-2.html) | The document is removed from the nested provisions of the access rights; a nested provision without documents is removed. |\n| The health dossier is dissolved in the Register E-GD, on request of the holder or the legal representative or on the death of the holder | All consents of the holder are deleted. |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "ppq3-38",
@@ -3116,7 +3046,7 @@
         "ch-ppqm-policy-repository"
       ],
       "summary": "The Policy Source and Policy Repository SHALL record an audit event for each PPQ-3 operation",
-      "text": "The **Policy Source** and **Policy Repository** SHALL record an audit event for each operation in the transaction according to:\n\n- [CH Audit Event for [PPQ-3] **Create** Privacy Policy](StructureDefinition-ChAuditEventPpq3Create.html)\n- [CH Audit Event for [PPQ-3] **Update** Privacy Policy](StructureDefinition-ChAuditEventPpq3Update.html)\n- [CH Audit Event for [PPQ-3] **Delete** Privacy Policy](StructureDefinition-ChAuditEventPpq3Delete.html)\n\n"
+      "text": "The **Policy Source** and **Policy Repository** SHALL record an audit event for each operation in the transaction according to:\n\n- [CH Audit Event for [PPQ-3] **Create** Privacy Policy](StructureDefinition-ChAuditEventPpq3Create.html)\n- [CH Audit Event for [PPQ-3] **Update** Privacy Policy](StructureDefinition-ChAuditEventPpq3Update.html)\n- [CH Audit Event for [PPQ-3] **Delete** Privacy Policy](StructureDefinition-ChAuditEventPpq3Delete.html)"
     },
     {
       "id": "ppq3-42",
@@ -3131,7 +3061,7 @@
         "ch-ppqm-policy-repository"
       ],
       "summary": "The Policy Repository SHALL record an audit event for every consent it adds, deletes or updates itself",
-      "text": "The Policy Repository SHALL also record an audit event for every consent it adds, deletes or updates itself under the [Policy Repository rules](#policy-repository-rules):\n\n- where the rule is applied because of the request of a user, according to the Delete or Update profile above, with\n  the user of that request as main user and the `traceparent` of that request: the delegations derived from a revoked\n  access right, the indirect authorizations deleted when the indirect authorization is excluded, the consents of the\n  holder deleted when a legal representative is set up, and the access rights updated when a document is purged;\n- where no user is involved, with the Policy Repository as initiating agent: the consents added when the health dossier\n  is opened according to\n  [CH Audit Event for the addition of a consent by the Policy Repository](StructureDefinition-ChAuditEventPpq3RepositoryCreate.html)\n  ([example for the emergency access setting](AuditEvent-ChAuditEventPpq3RepositoryCreateExample.html)), and the consents\n  deleted according to\n  [CH Audit Event for the deletion of a consent by the Policy Repository](StructureDefinition-ChAuditEventPpq3RepositoryDelete.html)\n  with the reason of the deletion\n  ([example for an access right deleted on the death of the holder](AuditEvent-ChAuditEventPpq3RepositoryDeleteExample.html)):\n  `dissolution` and `death` for the consents deleted when the health dossier is dissolved.\n\n"
+      "text": "The Policy Repository SHALL also record an audit event for every consent it adds, deletes or updates itself under the [Policy Repository rules](#policy-repository-rules):\n\n- where the rule is applied because of the request of a user, according to the Delete or Update profile above, with\n  the user of that request as main user and the `traceparent` of that request: the delegations derived from a revoked\n  access right, the indirect authorizations deleted when the indirect authorization is excluded, the consents of the\n  holder deleted when a legal representative is set up, and the access rights updated when a document is purged;\n- where no user is involved, with the Policy Repository as initiating agent: the consents added when the health dossier\n  is opened according to\n  [CH Audit Event for the addition of a consent by the Policy Repository](StructureDefinition-ChAuditEventPpq3RepositoryCreate.html)\n  ([example for the emergency access setting](AuditEvent-ChAuditEventPpq3RepositoryCreateExample.html)), and the consents\n  deleted according to\n  [CH Audit Event for the deletion of a consent by the Policy Repository](StructureDefinition-ChAuditEventPpq3RepositoryDelete.html)\n  with the reason of the deletion\n  ([example for an access right deleted on the death of the holder](AuditEvent-ChAuditEventPpq3RepositoryDeleteExample.html)):\n  `dissolution` and `death` for the consents deleted when the health dossier is dissolved."
     }
   ],
   "ppq-4": [
@@ -3161,14 +3091,8 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "Upon receiving the HTTP `POST` request, the Policy Repository SHALL:"
-    },
-    {
-      "id": "ppq4-5",
-      "actors": [
-        "ch-ppqm-policy-repository"
-      ],
-      "text": "Process the Bundle as a whole: if one entry fails, no entry SHALL be persisted."
+      "summary": "For a PPQ-4 request, the Policy Repository SHALL validate the Bundle, perform each entry with the rules of PPQ-3, validate the resulting consents and process the Bundle as a whole",
+      "text": "Upon receiving the HTTP `POST` request, the Policy Repository SHALL:\n- Validate the Bundle resource contained in the request body.\n- On each request entry, perform the operation specified by the attribute `entry.request.method` on the embedded\n  [CH PPQm Consent](StructureDefinition-ch-ppqm-consent.html) resource, with the authorization, validation and\n  Policy Repository rules of [PPQ-3](ppq-3.html#expected-actions-common-to-all-http-methods):\n  - \"POST\" — add the consent.\n  - \"PUT\" — update the consent if it is already present, otherwise add it.\n  - \"DELETE\" — delete the consent.\n- Validate the rules of [PPQ-3](ppq-3.html#validation) against the consents of the holder as they are after all\n  entries of the Bundle.\n- Process the Bundle as a whole: if one entry fails, no entry SHALL be persisted.\n- Create a PPQ-4 response according to the transaction outcome."
     },
     {
       "id": "ppq4-6",
@@ -3208,7 +3132,7 @@
         "ch-ppqm-policy-repository"
       ],
       "summary": "The Policy Source and Policy Repository SHALL record an audit event for each operation of the Bundle",
-      "text": "The **Policy Source** and **Policy Repository** SHALL record an audit event according to:\n\n- [CH Audit Event for [PPQ-3] **Create** Privacy Policy](StructureDefinition-ChAuditEventPpq3Create.html)\n- [CH Audit Event for [PPQ-3] **Update** Privacy Policy](StructureDefinition-ChAuditEventPpq3Update.html)\n- [CH Audit Event for [PPQ-3] **Delete** Privacy Policy](StructureDefinition-ChAuditEventPpq3Delete.html)\n\n"
+      "text": "The **Policy Source** and **Policy Repository** SHALL record an audit event according to:\n\n- [CH Audit Event for [PPQ-3] **Create** Privacy Policy](StructureDefinition-ChAuditEventPpq3Create.html)\n- [CH Audit Event for [PPQ-3] **Update** Privacy Policy](StructureDefinition-ChAuditEventPpq3Update.html)\n- [CH Audit Event for [PPQ-3] **Delete** Privacy Policy](StructureDefinition-ChAuditEventPpq3Delete.html)"
     }
   ],
   "ppq-5": [
@@ -3238,36 +3162,16 @@
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "The _Policy Repository_ SHALL support the\nfollowing search parameters on the [Consent](StructureDefinition-ch-ppqm-consent.html) resource, and their\ncombination:"
+      "summary": "The Policy Repository SHALL support the search parameters patient:identifier, identifier, category, actor:identifier, period and source-reference:identifier, and their combination",
+      "text": "The _Policy Repository_ SHALL support the\nfollowing search parameters on the [Consent](StructureDefinition-ch-ppqm-consent.html) resource, and their\ncombination:\n\n| Parameter | Type | Path | Description |\n|---|---|---|---|\n| patient:identifier | token | Consent.patient.identifier | The patient (EPR-SPID)<br/>`Consent?patient:identifier=urn:oid:2.16.756.5.30.1.127.3.10.3|[epr-spid]` |\n| identifier | token | Consent.identifier | The consent identifier<br/>`Consent?identifier=[uuid]` |\n| category | token | Consent.category | The consent type<br/>`Consent?category=http://fhir.ch/ig/ch-health-dossier/CodeSystem/HealthDossierConsentType|access` |\n| actor:identifier | token | Consent.provision.actor.reference.identifier | The grantee<br/>`Consent?actor:identifier=urn:oid:2.51.1.3|[gln]` |\n| period | date | Consent.provision.period | The validity<br/>`Consent?period=ge2026-10-05` |\n| source-reference:identifier | token | Consent.sourceReference.identifier | The delegations derived from an access right<br/>`Consent?source-reference:identifier=urn:ietf:rfc:3986|[uuid]` |\n{:class=\"table table-bordered\"}"
     },
     {
       "id": "ppq5-5",
       "actors": [
         "ch-ppqm-policy-repository"
       ],
-      "text": "Upon receiving the HTTP `GET` request, the Policy Repository SHALL:"
-    },
-    {
-      "id": "ppq5-6",
-      "actors": [
-        "ch-ppqm-policy-repository"
-      ],
-      "text": "Authorize the request: the patient of the request SHALL be the patient of the access token (`person_id`)"
-    },
-    {
-      "id": "ppq5-7",
-      "conditional": true,
-      "actors": [
-        "ch-ppqm-policy-repository"
-      ],
-      "text": "for\n  the role `ADM` the community of the administration (`subject_organization_id`) SHALL manage the health dossier."
-    },
-    {
-      "id": "ppq5-8",
-      "actors": [
-        "ch-ppqm-policy-repository"
-      ],
-      "text": "Consents the\n  requester may not retrieve SHALL NOT be included in the response, and their number SHALL NOT be disclosed."
+      "summary": "For a PPQ-5 request, the Policy Repository SHALL authorize the request by patient and community and return only the consents the requester may retrieve, without disclosing the others",
+      "text": "Upon receiving the HTTP `GET` request, the Policy Repository SHALL:\n- Authorize the request: the patient of the request SHALL be the patient of the access token (`person_id`), and for\n  the role `ADM` the community of the administration (`subject_organization_id`) SHALL manage the health dossier.\n- Return only the consents the requester may retrieve, as defined in\n  [Who May Record and Retrieve Which Consent](ppqm-consent.html#who-may-record-and-retrieve-which-consent). Consents the\n  requester may not retrieve SHALL NOT be included in the response, and their number SHALL NOT be disclosed.\n- Create a PPQ-5 response according to the transaction outcome."
     },
     {
       "id": "ppq5-9",
@@ -3354,7 +3258,7 @@
         "ch-iua-resource-server"
       ],
       "summary": "When serving incoming requests, each actor SHALL accept (or generate) the traceparent header and send its trace-id in all induced requests",
-      "text": "Moreover, when serving incoming requests, each actor SHALL:\n\n- Accept the HTTP header `traceparent` if it is contained in the incoming request and is a valid value, otherwise generate it.\n- Send the HTTP header `traceparent` in all requests induced by the incoming request, with the same value of the field **trace-id** as for the incoming request.\n\n"
+      "text": "Moreover, when serving incoming requests, each actor SHALL:\n\n- Accept the HTTP header `traceparent` if it is contained in the incoming request and is a valid value, otherwise generate it.\n- Send the HTTP header `traceparent` in all requests induced by the incoming request, with the same value of the field **trace-id** as for the incoming request."
     },
     {
       "id": "trace-4",

@@ -84,7 +84,8 @@ Table: Sequence for dGA Client Registration
 To register, the client sends an HTTP POST with content type `application/json` to the client registration
 endpoint. The payload is a JSON document containing the requested client metadata.
 
-The Client Registration Request SHALL contain the following parameters:
+The Client Registration Request SHALL contain the parameters *client_name*, *token_endpoint_auth_method*, *grant_types*,
+*scope*, *jwks* and *id_token*, and for dGA Client Registration *software_statement*.
 - *client_name*: SHALL be a human-readable name of the client, to be presented to the end user.
 - *token_endpoint_auth_method*: SHALL be `private_key_jwt`.
 - *grant_types*: SHALL be `client_credentials`.
@@ -122,8 +123,6 @@ representative for dGA Client Registration, a healthcare professional or assista
 5. if a `software_statement` is present, verify that it was issued by the FOPH as part of the dGA admission process by 
 checking that `iss` matches the FOPH identifier, verifying the signature with the FOPH's public key, and checking that 
 the current time does not exceed the software statement expiration time `exp`.
-
-
 
 If all checks succeed, the Authorization Server SHALL assign a unique `client_id` to the client application and
 register the application with this `client_id`, the user ID and the issuer identifier from the `id_token`, and 
@@ -231,7 +230,8 @@ The software statement of this example is signed with the following example key 
 Upon a successful registration request, the Authorization Server generates a new `client_id` and returns it to the
 client together with the metadata associated with the client.
 
-The Client Information Response SHALL contain the following parameters:
+The Client Information Response SHALL contain the parameters *client_id*, *client_name*, *client_id_issued_at*,
+*token_endpoint_auth_method*, *grant_types*, *scope* and *jwks*.
 - *client_id*: SHALL be a unique ID assigned by the Authorization Server.
 - *client_name*: SHALL be the client name from the request.  
 - *client_id_issued_at*: SHALL be the Unix timestamp at which the Authorization Server issued the `client_id`.
@@ -308,8 +308,6 @@ The authorization server SHALL use the id_token to verify that:
 2. the registering user is authorized to register a client application of the requested type, e.g. a health professional 
 registering a primary system or a holder registering a digital health application.
 
-
-
 The `id_token` SHALL be used solely for the purpose of authenticating and authorizing the registration. The 
 registering user and the end user of the registered client application MAY be different persons. A client 
 application registration is therefore not bound to the identity of the registering user for the purpose of later 
@@ -330,8 +328,6 @@ only if all the following conditions are met:
 1. the identity of the current user has been established and verified;
 2. the requested operation is within the scopes granted to the current user; and
 3. the current user holds the access rights required for the requested data, as configured by the dossier holder.
-
-
 
 The authorization server and the health dossier services SHALL evaluate these conditions for each access request. 
 If any condition is not met, the request SHALL be rejected.

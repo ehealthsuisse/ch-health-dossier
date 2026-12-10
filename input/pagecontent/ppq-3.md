@@ -142,8 +142,6 @@ In addition, the Policy Repository SHALL verify that:
 
 Table 1: Performer of the consent by the role of the requester
 
-
-
 A digital health application acting for the holder may only add, update or delete
 [access rights](ppqm-consent.html#consent-access), and only if the access token grants the scope `patient/Consent.cruds`
 (see [ITI-71](iti-71.html#digital-health-applications)).
@@ -154,7 +152,7 @@ with the issue code `forbidden`.
 #### Validation
 
 The Policy Repository SHALL validate the Consent against the [CH PPQm Consent](StructureDefinition-ch-ppqm-consent.html)
-profile and the profile of its consent type, and SHALL verify the following rules:
+profile and the profile of its consent type, and SHALL verify the validation rules by consent type of Table 2.
 
 | Consent type | Rule |
 |---|---|
@@ -212,8 +210,6 @@ The **Policy Source** and **Policy Repository** SHALL record an audit event for 
 - [CH Audit Event for [PPQ-3] **Update** Privacy Policy](StructureDefinition-ChAuditEventPpq3Update.html)
 - [CH Audit Event for [PPQ-3] **Delete** Privacy Policy](StructureDefinition-ChAuditEventPpq3Delete.html)
 
-
-
 The audit events of the Policy Repository build the audit trail of the holder, see
 [Audit trail of the consent transactions](volume3.html#audit-trail-of-the-consent-transactions). The Policy Repository
 SHALL record the type of the event in the audit trail as a subtype, and the consent type, the grantee and the end of
@@ -237,5 +233,4 @@ The Policy Repository SHALL also record an audit event for every consent it adds
   with the reason of the deletion
   ([example for an access right deleted on the death of the holder](AuditEvent-ChAuditEventPpq3RepositoryDeleteExample.html)):
   `dissolution` and `death` for the consents deleted when the health dossier is dissolved.
-
 

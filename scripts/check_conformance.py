@@ -11,6 +11,12 @@ table of conformance statements and Requirements/fromNarrative as if the markers
 This script checks that:
 - every statement's text is found exactly once on its page, the statements of a page are in page order and
   don't overlap, ids are unique and every statement has at least one actor
+- a statement that introduces a list or a table (it ends with ':', the rest of its paragraph ends with ':' or it
+  refers to "the following" items) is a block that covers the list or table, or every item of the list or table
+  has its own statement and the statement does not end with ':' (it names the items): otherwise only the
+  introducing sentence would become the requirement. A block starts a paragraph, cannot contain other
+  statements, and its text ends with the list or table (the template adds the closing marker in a paragraph of
+  its own)
 - every capitalised RFC 2119 keyword (SHALL, SHOULD, MAY, MUST, ...) in the pages is inside a statement or in
   input/data/conformance-ignore.json (page -> sentences that are not conformance statements, or "*" for a
   page that is not checked at all)
@@ -35,6 +41,11 @@ KEYWORD = re.compile(r'\b(SHALL|SHOULD|MAY|MUST|REQUIRED|RECOMMENDED|OPTIONAL)\b
 BLOCK_START = re.compile(r'(?m)^[ \t]*(?:[-*+]|\d+\.|#+|>)[ \t]+')
 SENTENCE_END = re.compile(r'(?<!\be\.g)(?<!\bi\.e)(?<!\betc)\.(?=\s|$)')
 ID = re.compile(r'^(.*?)(\d+)$')
+LIST_ITEM = re.compile(r'^ {0,3}(?:[-*+]|\d+\.)[ \t]+')
+TABLE_ROW = re.compile(r'^\s*\|')
+TABLE_SEPARATOR = re.compile(r'^\s*\|[-\s|:]+\|?\s*$')
+IAL = re.compile(r'^\s*\{:.*\}\s*$')
+HTML_LIST = re.compile(r'^\s*<(ol|ul)\b')
 
 
 def load(path, default):
@@ -83,6 +94,98 @@ def sentence_at(md, pos, covered):
     while end > start and md[end - 1].isspace():
         end -= 1
     return start, end
+
+
+def introduced(md, end):
+    """The rest of the paragraph after end, and the list or table that follows it: (tail, kind, [(start, end)] of
+    the items or rows, end of the list or table including the attribute list of a table)"""
+    lines = md[end:].split('\n')
+    pos = end
+    tail = ''
+    i = 0
+    while i < len(lines):  # rest of the paragraph
+        ln = lines[i]
+        if i > 0 and (not ln.strip() or LIST_ITEM.match(ln) or TABLE_ROW.match(ln) or HTML_LIST.match(ln)):
+            break
+        tail += ln + '\n'
+        pos += len(ln) + 1
+        i += 1
+    while i < len(lines) and (not lines[i].strip() or IAL.match(lines[i])):
+        pos += len(lines[i]) + 1
+        i += 1
+    items = []
+    kind = None
+    last = pos
+    if i < len(lines) and LIST_ITEM.match(lines[i]):
+        kind = 'list'
+        blank = False
+        while i < len(lines):
+            ln = lines[i]
+            if LIST_ITEM.match(ln):
+                items.append([pos, pos + len(ln)])
+            elif ln.strip() and (ln[:1] in ' \t' or not blank and not re.match(r'\s*(#|\||<|\{:)', ln)):
+                items[-1][1] = pos + len(ln)  # continuation, indented or lazy
+            elif ln.strip():
+                break
+            blank = not ln.strip()
+            pos += len(ln) + 1
+            i += 1
+    elif i < len(lines) and TABLE_ROW.match(lines[i]):
+        kind = 'table'
+        while i < len(lines) and (TABLE_ROW.match(lines[i]) or IAL.match(lines[i])):
+            if TABLE_ROW.match(lines[i]) and not TABLE_SEPARATOR.match(lines[i]):
+                items.append([pos, pos + len(lines[i])])
+            last = pos + len(lines[i])
+            pos += len(lines[i]) + 1
+            i += 1
+        items = items[1:]  # header
+    elif i < len(lines) and HTML_LIST.match(lines[i]):
+        kind = 'list'
+        tag = HTML_LIST.match(lines[i]).group(1)
+        close = md.find(f'</{tag}>', pos)
+        close = len(md) if close < 0 else close
+        for m in re.finditer(r'<li\b', md[pos:close]):
+            items.append([pos + m.start(), close])
+            if len(items) > 1:
+                items[-2][1] = pos + m.start()
+        last = close + len(f'</{tag}>')
+    if kind == 'list' and items and last < items[-1][1]:
+        last = max(b for _, b in items)
+    return tail, kind, [tuple(x) for x in items], last
+
+
+def check_lists(page, md, data_stmts, covered, problems):
+    """Report statements that introduce a list or table that is not part of a statement"""
+    for a, b, sid in covered:
+        s = next(x for x in data_stmts if x['id'] == sid)
+        line = md.count('\n', 0, a) + 1
+        if 'summary' in s:
+            before = md[:a].rstrip(' \t')
+            heading = before.endswith('\n') and before.rstrip('\n').rsplit('\n', 1)[-1].lstrip().startswith('#')
+            if a > 0 and not before.endswith('\n\n') and not heading:
+                problems.append(f'{page}.md:{line}: block {sid} does not start a paragraph: the IG Publisher only '
+                                f'recognizes a block at the start of a paragraph')
+            if s['text'] != s['text'].rstrip():
+                problems.append(f'{page}.md:{line}: block {sid} ends with whitespace: end it with the list or table')
+            inner = [i for x, y, i in covered if i != sid and a <= x < b]
+            if inner:
+                problems.append(f"{page}.md:{line}: block {sid} contains the statements {', '.join(inner)}")
+            continue
+        tail, kind, items, _ = introduced(md, b)
+        if any(b <= x < b + len(tail) for x, _, _ in covered):
+            continue  # another statement of the paragraph introduces it
+        text = s['text'].rstrip()
+        forward = text.endswith(':') or tail.strip().endswith(':') or 'following' in (text + tail).lower()
+        if not forward or not kind:
+            continue
+        uncovered = [md[x:y] for x, y in items if not any(c < y and x < d for c, d, _ in covered)]
+        if uncovered:
+            problems.append(f'{page}.md:{line}: statement {sid} introduces a {kind} with {len(uncovered)} of '
+                            f'{len(items)} items not in a statement: make it a block (with a summary) that '
+                            f'covers the {kind}, e.g. {uncovered[0].strip()[:60]!r}')
+        elif text.endswith(':'):
+            problems.append(f'{page}.md:{line}: statement {sid} ends with \':\' and its {kind} is not part of it: '
+                            f'name the items in the statement')
 
 
 def unique_before(md, start, end):
@@ -137,6 +240,7 @@ def main():
                 problems.append(f"{page}.md: statement {s['id']} has no actors")
             last = start
             covered.append((start, start + len(s['text']), s['id']))
+        check_lists(page, md, data.get(page, []), covered, problems)
         page_ignore = ignore.get(page, [])
         if page_ignore == '*':
             continue

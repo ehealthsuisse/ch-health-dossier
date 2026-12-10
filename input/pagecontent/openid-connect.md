@@ -102,7 +102,8 @@ The Authentication Request message SHALL be used by the Relying Party to
 initiate the authentication sequence. The Authentication Request message
 SHALL be compliant with an OAuth 2.0 Authentication Request message.
 
-The Authentication Request SHALL contain the following parameters:
+The Authentication Request SHALL contain the parameters *scope*, *response_type*, *client_id*, *redirect_uri*, *state*,
+*nonce*, *code_challenge* and *code_challenge_method*.
 - *scope*: The value SHALL be *openid*.
 - *response_type*: The value SHALL be *code*.
 - *client_id*: The value SHALL be the Client Identifier the Relying 
@@ -131,7 +132,7 @@ authorization code after authenticating the user. The
 Authentication Response message SHALL be compliant with an OAuth 2.0
 Authentication Response message.
 
-The Authentication Response SHALL contain the following parameters:
+The Authentication Response SHALL contain the parameters *code* and *state*.
 - *code*: SHALL be an OAuth 2.0 compliant authorization code.
 - *state*: SHALL match the state parameter value of the Authentication Request.
 
@@ -146,7 +147,8 @@ Token Request message SHALL be sent via the backchannel. The Access
 Token Request message SHALL be compliant with an OAuth 2.0 Access Token
 Request message.
 
-The Access Token Request SHALL contain the following parameters:
+The Access Token Request SHALL contain the parameters *grant_type*, *code*, *client_id*, *redirect_uri* and
+*code_verifier*.
 - *grant_type*: The value SHALL be authorization_code.
 - *code*: SHALL be the OAuth 2.0 compliant authorization code
   retrieved with the Authentication Response.
@@ -157,7 +159,7 @@ The Access Token Request SHALL contain the following parameters:
 - *code_verifier*: SHALL convey the code verifier value as defined in [PKCE](https://www.rfc-editor.org/info/rfc7636/)
   from which the *code_challenge* of the Authentication Request was derived.
 
-The Identity Provider SHALL validate the Access Token Request as follows:
+The Identity Provider SHALL validate the Access Token Request.
 
 1. The Identity Provider SHALL identify the client using the `client_id`.
 2. The Identity Provider SHALL authenticate the Relying Party, if the client application is
@@ -183,7 +185,7 @@ Access Token Request. The Access Token Response message SHALL be sent
 via the backchannel. The Access Token Response message SHALL be
 compliant with an OAuth 2.0 Access Token Response message.
 
-The Access Token Response SHALL contain the following parameters:
+The Access Token Response SHALL contain the parameters *token_type*, *expires_in*, *access_token* and *id_token*.
 - *token_type*: The value SHALL be Bearer.
 - *expires_in --* The Token lifetime in seconds. The value SHALL be equal to *300* (5 minutes).
 - *access_token*: The value SHALL be an OAuth 2.0 compliant access token.
@@ -212,12 +214,12 @@ Party. The Identity Token SHALL be compliant with the JSON Web Token and [OpenID
 
 Identity Tokens SHALL be cryptographically signed using [JSON Web Signature](https://www.rfc-editor.org/info/rfc7515/). 
 
-The Identity Token SHALL contain the following parameters:
+The Identity Token SHALL contain the parameters *iss*, *sub*, *aud*, *exp*, *iat*, *nonce* and *jti*.
 - *iss*: The value SHALL be a unique identifier of the Identity Provider as URL.
-- *sub*: The Subject Identifier of the user.
+- *sub*: The value SHALL be the Subject Identifier of the user.
 - *aud*: The value SHALL be the Client Identifier the Relying Party is registered at the Identity Provider.
 - *exp*: The time restricting the lifetime of the token. The value SHALL be equal to the current time plus 5 minutes.
-- *iat*: The time the token was issued by the Identity Provider.
+- *iat*: The value SHALL be the time the token was issued by the Identity Provider.
 - *nonce*: The value SHALL match the *nonce* value of the Authentication Request.
 - *jti*: The value SHALL be a unique identifier of the ID Token.
 
@@ -230,7 +232,7 @@ supports per session logout.
 
 The Identity Token MAY contain other claims which SHALL be ignored by the Relying Party.
 
-The Relying Parties SHALL validate Identity Tokens as follows:
+The Relying Parties SHALL validate Identity Tokens.
 
 1. The Relying Party SHALL verify that the unique identifier of the Issuer matches the one registered for the Identity Provider.
 2. The Relying Party SHALL verify that the value of the *aud* parameter matches the Client Identifier of the Relying Party.
@@ -286,8 +288,6 @@ The UserInfo Response SHALL contain the following parameters:
 - *gender*: The user's coded gender with the value from the value set EprGender (2.16.756.5.30.1.127.3.10.1.25).
 - *birthdate*: The user's date of birth as ISO 8601-1:2019 formatted string.
 
-
-
 If the Identity Provider delivers the GLN of healthcare professionals or assistants, the UserInfo Response 
 SHALL contain a *gln* parameter conveying the GLN of healthcare professionals and assistants.
 
@@ -321,7 +321,7 @@ Identity Provider.
 Provider compliant with the [OpenID Connect RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0.html) specification and 
 the requirements defined in this section.
 
-A *LogoutRequest* message SHALL convey the following parameters:
+A *LogoutRequest* message SHALL convey the parameters *id_token_hint* and *state*.
 - *id_token_hint*: SHALL convey the Identity Token previously issued by the Identity Provider.
 - *state*: SHALL convey an opaque value used to maintain the state
    between the request and the response to mitigate Cross-Site Request Forgery attacks.

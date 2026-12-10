@@ -32,7 +32,9 @@ The metadata of the document is defined
 in [Document Sharing Metadata](document-sharing-metadata.html).
 
 The request Bundle SHALL follow the [CH MHD Provide Document Bundle](StructureDefinition-ch-mhd-providedocumentbundle.html)
-Profile. Examples:
+Profile.
+
+Examples:
 
 - [document provided by a healthcare professional](Bundle-BundleProvideDocument.html)
 - [document provided by an assistant on behalf of a healthcare professional](Bundle-BundleProvideDocumentByAssistant.html)

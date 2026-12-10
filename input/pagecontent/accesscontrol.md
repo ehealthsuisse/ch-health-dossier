@@ -23,8 +23,6 @@ The decision SHALL take into account:
 - the rights by law and the consents in effect for the holder concerned, including those defined by a representative;
 - the confidentiality level of the data concerned.
 
-
-
 A request that is not permitted SHALL be rejected. Data the requester is not authorized to see SHALL NOT be included
 in a response.
 

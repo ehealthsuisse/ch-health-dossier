@@ -30,8 +30,6 @@ Moreover, when serving incoming requests, each actor SHALL:
 - Accept the HTTP header `traceparent` if it is contained in the incoming request and is a valid value, otherwise generate it.
 - Send the HTTP header `traceparent` in all requests induced by the incoming request, with the same value of the field **trace-id** as for the incoming request.
 
-
-
 This allows all actors to correlate transactions that are related because they all stem from the same initial action, and facilitates logging, tracing and auditing.
 It also links transactions to their audit events, through the whole `traceparent` value.
 

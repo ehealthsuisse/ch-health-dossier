@@ -32,6 +32,9 @@ This is a preliminary release of the CH Health Dossier Implementation Guide for 
   narrative have a stable id and the actor(s) they apply to, are linked from the text and are published as a
   computable Requirements resource to support test coverage; ActorDefinitions are added for the actors of all
   profiles.
+* A conformance statement that introduces a list or a table includes the list or table, and the statements of
+  parameter lists name the parameters, so that no statement consists of its introducing sentence only
+  [#74](https://github.com/ehealthsuisse/ch-health-dossier/issues/74).
 * The [sequence diagrams](sequencediagrams.html) no longer include shared PlantUML files, which the PlantUML
   sandbox of the IG template blocks; the diagrams are unchanged.
 

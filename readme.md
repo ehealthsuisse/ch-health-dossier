@@ -33,8 +33,22 @@ python3 scripts/check_conformance.py --suggest --write  # add them to conformanc
 python3 scripts/check_conformance.py --ignore           # accept the sentences found as non-statements
 ```
 
+A statement that introduces a list or a table ("... SHALL:", "the following parameters", "the following table") is a
+block with a `summary` whose `text` covers the list or table up to its last line; a block cannot contain other
+statements. If every item of the list has a statement of its own, the introducing statement names the items instead
+(e.g. "The Identity Token SHALL contain the parameters *iss*, *sub*, ...") and does not end with ':'.
+`check_conformance.py` reports a list or table that is not covered.
+
 After changing a statement, update its `text` in `conformance.json` (the QA report shows a broken link
-`conformance-statement-not-found-<id>.html` otherwise). If the build writes a new `Requirements-fromNarrative.json` to
-the root, copy it to `input/resources/` and build again. When removing a statement, also remove it from
-`input/resources/Requirements-fromNarrative.json`: the IG Publisher keeps the statements of that file that are not found
-in the pages and does not report it.
+`conformance-statement-not-found-<id>.html` otherwise). After adding, changing or removing statements, regenerate
+`input/resources/Requirements-fromNarrative.json`, never edit it by hand:
+
+```sh
+scripts/update_requirements.sh          # add -tx n/a to build offline
+```
+
+It removes the file, builds the IG (the IG Publisher then generates the file from the pages alone), moves the generated
+file to `input/resources/` and builds again to check that the result is stable. When moving the file, it replaces the
+actor key extension `http://hl7.org/fhir/6.0/StructureDefinition/extension-Requirements.actor.key`, which the validator
+rejects in an R4 IG, with `http://hl7.org/fhir/tools/StructureDefinition/requirements-actorkey`
+([fhir-ig-publisher#1449](https://github.com/HL7/fhir-ig-publisher/issues/1449)).

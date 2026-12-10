@@ -63,7 +63,5 @@ The **Policy Source** and **Policy Repository** SHALL record an audit event acco
 - [CH Audit Event for [PPQ-3] **Update** Privacy Policy](StructureDefinition-ChAuditEventPpq3Update.html)
 - [CH Audit Event for [PPQ-3] **Delete** Privacy Policy](StructureDefinition-ChAuditEventPpq3Delete.html)
 
-
-
 All audit events may be sent to the Audit Record Repository in a single Bundle (ITI-20 Send Audit Bundle Request).
 [Example of such a Bundle](Bundle-ChAuditEventPpq4Example.html).
